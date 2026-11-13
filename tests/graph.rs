@@ -54,3 +54,23 @@ fn dependency_not_declared_as_package_is_a_leaf_node() {
     assert_eq!(order, names(&["A", "B"]));
     assert_eq!(parents.get("B").unwrap(), "A");
 }
+
+#[test]
+fn reverse_bfs_handles_diamond_cycle_and_isolated_root() {
+    assert_eq!(
+        traverse(&fixture("diamond.txt"), "D", "", true).0,
+        names(&["D", "B", "C", "A"])
+    );
+    assert_eq!(
+        traverse(&fixture("cycle.txt"), "A", "", true).0,
+        names(&["A", "B"])
+    );
+    assert_eq!(
+        traverse(&fixture("diamond.txt"), "A", "", true).0,
+        names(&["A"])
+    );
+    assert_eq!(
+        traverse(&fixture("diamond.txt"), "D", "B", true).0,
+        names(&["D", "C", "A"])
+    );
+}

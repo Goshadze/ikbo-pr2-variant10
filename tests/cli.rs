@@ -135,3 +135,30 @@ fn reports_package_not_found_in_test_file() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("не найден"));
 }
+
+#[test]
+fn reverse_mode_prints_dependents_without_root() {
+    let output = run_depgraph(&[
+        "-p",
+        "D",
+        "-r",
+        &fixture("diamond.txt"),
+        "-t",
+        "file",
+        "--reverse",
+    ]);
+    assert!(output.status.success());
+    assert!(String::from_utf8_lossy(&output.stdout).ends_with("B\nC\nA\n"));
+}
+
+#[test]
+fn reverse_flag_rejects_a_value_or_duplicate() {
+    for flags in [&["--reverse=on"][..], &["--reverse", "--reverse"][..]] {
+        let repo = fixture("diamond.txt");
+        let mut args = vec!["-p", "D", "-r", &repo, "-t", "file"];
+        args.extend_from_slice(flags);
+        let output = run_depgraph(&args);
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("reverse"));
+    }
+}

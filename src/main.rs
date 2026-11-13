@@ -28,13 +28,17 @@ fn main() -> ExitCode {
 /// Выполняет логику этапа 3: данные → обход → порядок BFS по строке на пакет.
 fn run(args: &[String]) -> Result<(), Box<dyn Error>> {
     let config = parse_args(args)?;
+    let reverse = config.reverse;
     print!("{config}");
     let data = load_data(&config)?;
-    let order = traverse(&data, &config.package, &config.filter, false).0;
+    let order = traverse(&data, &config.package, &config.filter, reverse).0;
     if order.is_empty() {
         return Err(format!("пакет {} не найден или исключён фильтром", config.package).into());
     }
-    for name in &order {
+    for name in order
+        .iter()
+        .filter(|name| !reverse || *name != &config.package)
+    {
         println!("{name}");
     }
     Ok(())

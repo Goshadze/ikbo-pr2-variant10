@@ -130,6 +130,8 @@ pub struct Config {
     pub output_file: String,
     /// Выводить ли зависимости в формате ASCII-дерева (этап 5).
     pub ascii_tree: bool,
+    /// Обход обратных зависимостей.
+    pub reverse: bool,
     /// Подстрока для фильтрации пакетов; пустая строка — без фильтра.
     pub filter: String,
 }
@@ -163,6 +165,7 @@ struct ParsedState {
     test_mode: Option<TestMode>,
     output_file: Option<String>,
     ascii_tree: Option<bool>,
+    reverse: bool,
     filter: Option<String>,
 }
 
@@ -172,10 +175,30 @@ pub fn parse_args(args: &[String]) -> Result<Config, ConfigError> {
     let mut iter = args.iter().peekable();
     while let Some(token) = iter.next() {
         let (name, inline_value) = split_option(token)?;
+        if name == "--reverse" {
+            set_reverse(&mut state, inline_value)?;
+            continue;
+        }
         let value = read_value(&mut iter, &name, inline_value)?;
         apply_option(&mut state, canonical_option(&name), &value)?;
     }
     build_config(state)
+}
+
+/// Включает обратный обход. Флаг передаётся один раз и без значения.
+fn set_reverse(state: &mut ParsedState, value: Option<String>) -> Result<(), ConfigError> {
+    if state.reverse {
+        return Err(ConfigError::DuplicateOption("reverse".to_string()));
+    }
+    if let Some(value) = value {
+        return Err(ConfigError::InvalidValue {
+            option: "reverse".to_string(),
+            value,
+            expected: "флаг без значения",
+        });
+    }
+    state.reverse = true;
+    Ok(())
 }
 
 /// Разбивает токен на имя параметра и возможное значение после `=`.
@@ -305,6 +328,7 @@ fn build_config(state: ParsedState) -> Result<Config, ConfigError> {
             .output_file
             .unwrap_or_else(|| DEFAULT_OUTPUT_FILE.to_string()),
         ascii_tree: state.ascii_tree.unwrap_or(false),
+        reverse: state.reverse,
         filter: state.filter.unwrap_or_default(),
     })
 }
