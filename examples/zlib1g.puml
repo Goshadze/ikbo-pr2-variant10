@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+rectangle "zlib1g" as n0
+rectangle "libc6" as n1
+rectangle "libgcc-s1" as n2
+rectangle "gcc-14-base" as n3
+n0 --> n1
+n1 --> n2
+n2 --> n1
+n2 --> n3
+@enduml

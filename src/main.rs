@@ -1,4 +1,4 @@
-//! Точка входа CLI-приложения (этап 3: обход графа).
+//! Точка входа CLI-приложения.
 
 use std::error::Error;
 use std::process::ExitCode;
@@ -25,13 +25,13 @@ fn main() -> ExitCode {
     }
 }
 
-/// Выполняет логику этапа 3: данные → обход → порядок BFS по строке на пакет.
+/// Загружает зависимости и выводит результат выбранного режима.
 fn run(args: &[String]) -> Result<(), Box<dyn Error>> {
     let config = parse_args(args)?;
     let reverse = config.reverse;
     print!("{config}");
     let data = load_data(&config)?;
-    let order = traverse(&data, &config.package, &config.filter, reverse).0;
+    let (order, parents) = traverse(&data, &config.package, &config.filter, reverse);
     if order.is_empty() {
         return Err(format!("пакет {} не найден или исключён фильтром", config.package).into());
     }
@@ -40,6 +40,15 @@ fn run(args: &[String]) -> Result<(), Box<dyn Error>> {
         .filter(|name| !reverse || *name != &config.package)
     {
         println!("{name}");
+    }
+    if !reverse {
+        if config.ascii_tree {
+            print!("{}", depgraph::visual::ascii_tree(&order, &parents));
+        }
+        depgraph::visual::render(
+            &depgraph::visual::plantuml(&data, &order),
+            &config.output_file,
+        )?;
     }
     Ok(())
 }

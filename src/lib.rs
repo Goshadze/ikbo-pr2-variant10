@@ -1,12 +1,13 @@
 //! Визуализатор графа зависимостей для менеджера пакетов Ubuntu (apt).
 //!
 //! Практическая работа № 2 по дисциплине «Конфигурационное управление»,
-//! вариант 10. Этап 2: сбор данных о прямых зависимостях пакета.
+//! вариант 10.
 
 pub mod apt;
 pub mod config;
 pub mod graph;
 pub mod testrepo;
+pub mod visual;
 
 pub use config::{parse_args, Config, TestMode};
 

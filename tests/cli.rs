@@ -4,10 +4,24 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 fn run_depgraph(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_depgraph"))
+    let output = std::env::temp_dir().join(format!(
+        "depgraph-{}.png",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let result = Command::new(env!("CARGO_BIN_EXE_depgraph"))
         .args(args)
+        .args(["-o", output.to_str().unwrap()])
         .output()
-        .expect("бинарный файл depgraph должен быть собран")
+        .expect("бинарный файл depgraph должен быть собран");
+    for path in [output.with_extension("puml"), output] {
+        if path.exists() {
+            std::fs::remove_file(path).unwrap();
+        }
+    }
+    result
 }
 
 fn fixture(name: &str) -> String {
@@ -34,7 +48,7 @@ fn prints_key_value_pairs_on_success() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("package=A"));
     assert!(stdout.contains("test_mode=file"));
-    assert!(stdout.contains("output_file=graph.png"));
+    assert!(stdout.contains("output_file="));
     assert!(stdout.contains("ascii_tree=on"));
 }
 
