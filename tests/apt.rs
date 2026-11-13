@@ -27,7 +27,10 @@ fn parses_records_separated_by_blank_lines() {
         map.get("curl").unwrap(),
         &names(&["libc6", "libcurl4t64", "libcurl3-gnutls", "zlib1g"])
     );
-    assert_eq!(map.get("git").unwrap(), &names(&["libc6", "libgit2", "libselinux1"]));
+    assert_eq!(
+        map.get("git").unwrap(),
+        &names(&["libc6", "libgit2", "libselinux1"])
+    );
     assert!(map.get("libc6").unwrap().is_empty());
 }
 
@@ -43,7 +46,10 @@ fn keeps_alternatives_and_drops_version_parentheses() {
 #[test]
 fn merges_continuation_lines_of_a_field() {
     let map = parse_packages("Package: vlc\nDepends: libvlc5,\n libavcodec60\n");
-    assert_eq!(map.get("vlc").unwrap(), &names(&["libvlc5", "libavcodec60"]));
+    assert_eq!(
+        map.get("vlc").unwrap(),
+        &names(&["libvlc5", "libavcodec60"])
+    );
 }
 
 #[test]

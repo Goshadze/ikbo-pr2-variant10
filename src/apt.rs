@@ -35,7 +35,10 @@ impl fmt::Display for DataError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             DataError::Fetch { url, source } => {
-                write!(f, "не удалось получить {url} за {ATTEMPTS} попыток: {source}")
+                write!(
+                    f,
+                    "не удалось получить {url} за {ATTEMPTS} попыток: {source}"
+                )
             }
         }
     }
@@ -69,18 +72,24 @@ pub fn fetch_packages(repo_url: &str) -> Result<DepMap, DataError> {
 
 /// Загружает один индекс компонента и распаковывает его из gzip.
 fn fetch_component(url: &str) -> Result<String, DataError> {
-    let response = ureq::get(url).call().map_err(|error| fetch_error(url, error.to_string()))?;
+    let response = ureq::get(url)
+        .call()
+        .map_err(|error| fetch_error(url, error.to_string()))?;
     let mut body = response.into_body();
     let mut decoder = GzDecoder::new(body.as_reader());
     let mut bytes = Vec::new();
-    decoder.read_to_end(&mut bytes)
+    decoder
+        .read_to_end(&mut bytes)
         .map_err(|error| fetch_error(url, error.to_string()))?;
     Ok(String::from_utf8_lossy(&bytes).to_string())
 }
 
 /// Собирает ошибку загрузки для конкретного URL.
 fn fetch_error(url: &str, source: String) -> DataError {
-    DataError::Fetch { url: url.to_string(), source }
+    DataError::Fetch {
+        url: url.to_string(),
+        source,
+    }
 }
 
 /// Разбирает текст индекса (записи разделены пустыми строками) в карту зависимостей.
@@ -114,7 +123,12 @@ fn parse_record(record: &str) -> (String, BTreeMap<&str, String>) {
             fields.insert(key, value.to_string());
         }
     }
-    let name = fields.get("Package").cloned().unwrap_or_default().trim().to_string();
+    let name = fields
+        .get("Package")
+        .cloned()
+        .unwrap_or_default()
+        .trim()
+        .to_string();
     (name, fields)
 }
 
@@ -123,7 +137,12 @@ pub fn parse_deps(value: &str) -> Vec<String> {
     let mut deps = Vec::new();
     for part in value.split(',') {
         for alternative in part.split('|') {
-            let name = alternative.split('(').next().unwrap_or_default().trim().to_string();
+            let name = alternative
+                .split('(')
+                .next()
+                .unwrap_or_default()
+                .trim()
+                .to_string();
             if !name.is_empty() {
                 deps.push(name);
             }
